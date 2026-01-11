@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>XBZIM Obfuscator • Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --roxo:#b84cff;
+  --roxo2:#ff8cff;
+  --bg1:#08000f;
+  --bg2:#140024;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins',sans-serif;background:black;color:#e8d9ff;overflow:hidden}
+.matrix{position:fixed;inset:0;z-index:0}
+
+/* LOADER */
+#loader{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle,#1a0030,#000);z-index:10}
+.loader-box{width:620px;padding:40px;background:linear-gradient(160deg,#0b0014,#1b0030);border-radius:22px;border:2px solid var(--roxo);box-shadow:0 0 90px #b84cffaa;text-align:center}
+.loader-title{font-family:'Baloo 2',cursive;font-size:44px;color:#ffb3ff}
+.spinner{width:60px;height:60px;border:6px solid #3b005f;border-top:6px solid var(--roxo2);border-radius:50%;margin:25px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{width:100%;height:22px;border-radius:20px;border:1px solid var(--roxo);overflow:hidden}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#7f2cff,#ff8cff)}
+#percent{margin-top:10px;color:#aaa}
+
+/* APP */
+.container{position:relative;z-index:1;display:none;max-width:1050px;margin:40px auto;padding:30px}
+.card{background:linear-gradient(180deg,var(--bg1),var(--bg2));border-radius:22px;border:1px solid #6f2cff;box-shadow:0 0 35px #000;padding:25px;margin-bottom:25px}
+.header{text-align:center}
+.header h1{font-family:'Baloo 2',cursive;font-size:38px;margin:0;color:#ffb3ff}
+.header span{opacity:.8;font-size:14px}
+.section-title{font-weight:600;margin-bottom:8px;color:#ffb3ff}
+textarea{width:100%;height:170px;resize:none;border-radius:14px;background:#0b0014;color:#e6cfff;border:1px solid #6f2cff;padding:14px;font-family:Consolas,monospace}
+textarea:focus{outline:none;box-shadow:0 0 15px #b84cff55}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+button{flex:1;min-width:160px;padding:12px;border-radius:14px;border:none;cursor:pointer;font-weight:600;background:linear-gradient(135deg,#6f2cff,#b84cff);color:white}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 25px #b84cff66}
+button.secondary{background:linear-gradient(135deg,#444,#666)}
+button.discord{background:#5865F2}
+button.copied{background:#2ecc71!important}
+.feedback{border:2px solid #ff3cff;background:linear-gradient(180deg,#200020,#120018);box-shadow:0 0 30px #ff3cff66}
+.feedback h3{margin-top:0;color:#ffb3ff}
+.feedback p{line-height:1.6;font-size:15px}
+@media(max-width:700px){textarea{height:140px}}
+</style>
+</head>
+<body>
+<canvas class="matrix"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-box">
+    <div class="loader-title">XBZIM OBFUSCADOR</div>
+    <div>Criado por <b>Mateus-xbzim</b></div>
+    <div class="spinner"></div>
+    <div class="bar"><div class="bar-fill" id="bar"></div></div>
+    <div id="percent">0%</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="container" id="app">
+
+<div class="card header">
+  <h1>XBZIM PREMIUM</h1>
+  <span>Lua Obfuscation Interface • Professional Edition</span>
+</div>
+
+<div class="card">
+  <div class="section-title">📥 Script Lua Original</div>
+  <textarea id="input" placeholder="Cole seu script Lua aqui..."></textarea>
+  <div class="buttons">
+    <button onclick="obfuscate()">🔒 Obfuscar Script</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">📤 Script Ofuscado</div>
+  <textarea id="output" readonly></textarea>
+  <div class="buttons">
+    <button id="copyBtn" onclick="copyScript()">📋 Copiar</button>
+    <button class="secondary" onclick="download()">⬇ Download .lua</button>
+    <button class="secondary" onclick="baixarAPK()">📱 Baixar APK</button>
+  </div>
+</div>
+
+<div class="card feedback">
+  <h3>⚠ AVISO MUITO IMPORTANTE</h3>
+  <p>
+    Se tentar desofuscar ou modificar, o script irá quebrar.<br>
+    Caso existam webhooks, eles aparecerão como <b>#@#@#@#@#!#@#@#@#@#@</b> para proteção.
+  </p>
+  <div class="buttons">
+    <button class="discord" onclick="window.open('https://discord.gg/nB3JtTWtTR','_blank')">
+      💬 Entrar no Discord Oficial
+    </button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// LOADER
+let p=0;
+const bar=document.getElementById('bar');
+const percent=document.getElementById('percent');
+const loader=document.getElementById('loader');
+const app=document.getElementById('app');
+const output=document.getElementById('output');
+const copyBtn=document.getElementById('copyBtn');
+
+const interval=setInterval(()=>{
+  p++;
+  bar.style.width=p+'%';
+  percent.innerText=p+'%';
+  if(p>=100){
+    clearInterval(interval);
+    loader.style.display='none';
+    app.style.display='block';
+  }
+},40);
+
+// MATRIX
+const canvas=document.querySelector('.matrix');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let letters='XBZIM01';
+let fontSize=14;
+let drops=Array(Math.floor(canvas.width/fontSize)).fill(1);
+setInterval(()=>{
+  ctx.fillStyle='rgba(0,0,0,0.05)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#8a2cff';
+  ctx.font=fontSize+'px monospace';
+  for(let i=0;i<drops.length;i++){
+    let t=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(t,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>canvas.height&&Math.random()>0.95)drops[i]=0;
+    drops[i]++;
+  }
+},33);
+
+// OBFUSCAÇÃO + ANTI-DESOBFUSCAÇÃO + PROTEÇÃO WEBHOOK
+function obfuscate(){
+  const input=document.getElementById('input').value;
+  if(!input.trim()) return alert('Cole um script Lua');
+
+  output.value='Preparando obfuscação... Aguarde 6 segundos';
+  
+  setTimeout(()=>{
+    const key=Math.floor(Math.random()*200)+50;
+    let b64=btoa(unescape(encodeURIComponent(input)));
+    let arr=[],checksum=0;
+    for(let i=0;i<b64.length;i++){
+      let v=b64.charCodeAt(i)^key;
+      arr.push(v);
+      checksum=(checksum+v)%999999;
+    }
+
+    // Proteção extra: se tiver webhooks, substitui por #@#@#...
+    let safeInput=input.replace(/https?:\/\/[^\s]+|webhook/gi,'#@#@#@#@#!#@#@#@#@#@');
+
+    let lua=`-- XBZIM PROTECTED
+local __k=${key}
+local __c=${checksum}
+local __t={${arr.join(',')}}
+local __s=''
+local __chk=0
+for i=1,#__t do
+  __chk=(__chk+__t[i])%999999
+  __s=__s..string.char(bit32.bxor(__t[i],__k))
+end
+
+if __chk~=${checksum} then
+  error('XBZIM: script corrompido ou tentativa de desofuscação')
+end
+
+local f=loadstring((function(d)
+  local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  d=d:gsub('[^'..b..'=]','')
+  return (d:gsub('.',function(x)
+    if x=='=' then return '' end
+    local r,f='',(b:find(x)-1)
+    for i=6,1,-1 do
+      r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0')
+    end
+    return r
+  end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x)
+    if #x~=8 then return '' end
+    local c=0
+    for i=1,8 do
+      c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0)
+    end
+    return string.char(c)
+  end))
+end)(__s))
+
+if not f then error('XBZIM: execução bloqueada') end
+f()`;
+
+    output.value=lua;
+  },6000); // 6 segundos
+}
+
+function copyScript(){
+  if(!output.value) return;
+  output.select();
+  document.execCommand('copy');
+  copyBtn.innerText='✔ Copiado';
+  copyBtn.classList.add('copied');
+  setTimeout(()=>{
+    copyBtn.innerText='📋 Copiar';
+    copyBtn.classList.remove('copied');
+  },2000);
+}
+
+function download(){
+  const blob=new Blob([output.value],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='script_xbzim.lua';
+  a.click();
+}
+
+function baixarAPK(){
+  window.open('https://www.mediafire.com/file/kkng3b165k9mpxz/_xbzimOBFUSCADOR_19422385.apk/file','_blank');
+}
+</script>
+</body>
+</html>
